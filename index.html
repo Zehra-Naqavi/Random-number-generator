@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Random Number Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #0e0e0e;
+    color: #e8e8e8;
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+  }
+
+  .back {
+    position: fixed;
+    top: 24px;
+    left: 24px;
+    font-size: 13px;
+    color: #555;
+    text-decoration: none;
+    letter-spacing: 0.05em;
+    transition: color 0.2s;
+  }
+
+  .back:hover { color: #e8a0b4; }
+
+  .card {
+    background: #161616;
+    border: 0.5px solid #2a2a2a;
+    border-radius: 16px;
+    padding: 48px;
+    width: 100%;
+    max-width: 480px;
+    text-align: center;
+  }
+
+  .label {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #555;
+    margin-bottom: 12px;
+  }
+
+  h1 {
+    font-size: 24px;
+    font-weight: 500;
+    color: #f0f0f0;
+    margin-bottom: 40px;
+  }
+
+  .inputs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    text-align: left;
+  }
+
+  .input-group label {
+    font-size: 12px;
+    color: #666;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  input[type="number"] {
+    background: #1e1e1e;
+    border: 0.5px solid #2e2e2e;
+    border-radius: 8px;
+    color: #f0f0f0;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    padding: 12px 16px;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  input[type="number"]:focus { border-color: #e8a0b4; }
+
+  button {
+    width: 100%;
+    padding: 14px;
+    background: #e8a0b4;
+    color: #0e0e0e;
+    border: none;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    margin-bottom: 32px;
+  }
+
+  button:hover { background: #d4889e; }
+  button:active { transform: scale(0.98); }
+
+  .result-label {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #555;
+    margin-bottom: 12px;
+  }
+
+  .result {
+    font-size: 72px;
+    font-weight: 500;
+    color: #e8a0b4;
+    line-height: 1;
+    min-height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.15s;
+  }
+
+  .result.flash { opacity: 0; }
+
+  .error {
+    font-size: 13px;
+    color: #c0606060;
+    margin-top: 12px;
+    min-height: 20px;
+  }
+
+  .history {
+    margin-top: 32px;
+    border-top: 0.5px solid #2a2a2a;
+    padding-top: 24px;
+    text-align: left;
+  }
+
+  .history-label {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #555;
+    margin-bottom: 12px;
+  }
+
+  .history-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .history-item {
+    font-family: monospace;
+    font-size: 13px;
+    background: #1e1e1e;
+    border: 0.5px solid #2e2e2e;
+    border-radius: 6px;
+    padding: 4px 10px;
+    color: #888;
+  }
+
+  .history-item:first-child {
+    border-color: #e8a0b4;
+    color: #e8a0b4;
+  }
+</style>
+</head>
+<body>
+
+<a href="https://zehra-naqavi.github.io" class="back">← portfolio</a>
+
+<div class="card">
+  <p class="label">JavaScript · tool</p>
+  <h1>Random Number Generator</h1>
+
+  <div class="inputs">
+    <div class="input-group">
+      <label>Min</label>
+      <input type="number" id="min" value="1" />
+    </div>
+    <div class="input-group">
+      <label>Max</label>
+      <input type="number" id="max" value="100" />
+    </div>
+  </div>
+
+  <button onclick="generate()">Generate</button>
+
+  <p class="result-label">Your number</p>
+  <div class="result" id="result">—</div>
+  <p class="error" id="error"></p>
+
+  <div class="history" id="historySection" style="display:none">
+    <p class="history-label">Previous numbers</p>
+    <div class="history-list" id="historyList"></div>
+  </div>
+</div>
+
+<script>
+  const history = [];
+
+  function generate() {
+    const min = parseInt(document.getElementById('min').value);
+    const max = parseInt(document.getElementById('max').value);
+    const error = document.getElementById('error');
+    const result = document.getElementById('result');
+
+    if (isNaN(min) || isNaN(max)) {
+      error.textContent = 'Please enter valid numbers.';
+      return;
+    }
+
+    if (min >= max) {
+      error.textContent = 'Min must be less than max.';
+      return;
+    }
+
+    error.textContent = '';
+
+    const num = Math.floor(Math.random() * (max - min + 1)) + min;
+
+    result.classList.add('flash');
+    setTimeout(() => {
+      result.textContent = num;
+      result.classList.remove('flash');
+    }, 150);
+
+    if (history.length > 0) {
+      history.unshift(num);
+      if (history.length > 8) history.pop();
+      updateHistory();
+    } else {
+      history.push(num);
+    }
+
+    document.getElementById('historySection').style.display = 'block';
+    updateHistory();
+  }
+
+  function updateHistory() {
+    const list = document.getElementById('historyList');
+    list.innerHTML = history.map((n, i) =>
+      `<span class="history-item">${n}</span>`
+    ).join('');
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter') generate();
+  });
+</script>
+
+</body>
+</html>
